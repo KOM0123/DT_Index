@@ -5,7 +5,7 @@
 > 브랜치·태그·커밋 기록을 그대로 옮겨 왔습니다.
 >
 > - **팀**: INDEX 4인 · 2026.10.28 ~ 11.05
-> - **내 담당 (권오민, 역할 A)**: 로봇팔1 투입, ㄷ자 컨베이어·레인 끝, 무게 센서·분기 게이트(Unity), 상태 패널·카메라 — 자세한 분담은 [팀](#팀)
+> - **내 담당 (권오민, 역할 A)**: 로봇팔1 투입, ㄷ자 컨베이어·레인 끝, 무게 센서·분기 게이트(Unity), 무게 판정(Unity 판정을 `factory_manager`로 이관·통합), 상태 패널·카메라 — 자세한 분담은 [팀](#팀)
 
 방석 분류 라인 하나를 **Unity 6**로 시뮬레이션하고 **ROS2 Humble** 노드로 제어한다.
 적재함의 방석을 무게로 정상·불량으로 나눠 파레트 2개에 5단으로 쌓고, 가득 찬 파레트는 AGV1이 최종 구역으로 끌고 간다.
@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/7caddeba-a958-45bf-a272-fe9cb9af03b2
 
 | 역할 | 담당 | 맡은 장비 | 주요 작업 |
 |---|---|---|---|
-| A | 권오민 | 로봇팔1 · 투입, 컨베이어 | 적재함·방석, ㄷ자 컨베이어와 레인 끝, 무게 센서·분기 게이트(Unity), 상태 패널·카메라, 공장 건물·바닥 표시 |
+| A | 권오민 | 로봇팔1 · 투입, 컨베이어 | 적재함·방석, ㄷ자 컨베이어와 레인 끝, 무게 센서·분기 게이트(Unity), 무게 판정(Unity 판정을 `factory_manager`로 이관·통합), 레인 끝 정지 규칙, 상태 패널·카메라, 공장 건물·바닥 표시 |
 | B | 김예은 | 로봇팔2 · 정상 적재, 공정 제어 | `factory_manager`, `factory_interfaces`, 고장 주입·경고 아이콘, 제어 버튼 배치 |
 | C | 박준영 | AGV1 제어 | `dt_agv`(agv_1_controller), AGV 경로 yaml, 로봇팔 RViz 동기화 |
 | D | 김찬중 | 로봇팔3 · 불량 적재, 연동·통합 | 팔 공통 pick·place(Unity IK), `dt_palletizer`, `dt_bringup`, `dt_description`, `dt_fake_unity`, AGV1·파레트·최종 구역 Unity 동작, ROS 연결, `Main` 씬 |
@@ -123,7 +123,7 @@ launch를 끌 때는 창을 닫지 말고 `Ctrl+C`로 끈다 (Endpoint가 포트
 | 패키지 | 담당 | 노드 | 역할 |
 |---|---|---|---|
 | `factory_interfaces` | B | — | `PickPlace.srv` (집기·놓기 서비스) |
-| `factory_manager` | B | `factory_manager` | 공정 상태(FSM), 무게 판정, 투입 조절, 파레트 적재 수와 운반 대기열, AGV1 명령, Heartbeat, 감시 시간 |
+| `factory_manager` | B (무게 판정 · 레인 끝 정지 규칙: A) | `factory_manager` | 공정 상태(FSM), 무게 판정, 투입 조절, 파레트 적재 수와 운반 대기열, AGV1 명령, Heartbeat, 감시 시간 |
 | `dt_palletizer` | D | `palletizer_1`, `palletizer_2` | 레인 끝 방석을 로봇팔2·3으로 파레트에 1 ~ 5단 적재 (같은 코드, 레인 파라미터) |
 | `dt_agv` | C | `agv_1_controller` | `/agv_1_cmd`(P1_DOCK, P2_DOCK, FINAL, HOME) → 웨이포인트 `/agv_1_goal`, 연결 여부 `/agv_1_loaded` |
 | `dt_bringup` | D | `ros_tcp_endpoint` | launch, 설정 yaml(`factory.yaml`, `line_coords.yaml`, `agv_waypoints.yaml`), 스레드 16개 Endpoint |
